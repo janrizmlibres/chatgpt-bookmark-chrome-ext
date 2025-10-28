@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "ChatGPT Bookmarks",
+  "version": "1.0.0",
+  "description": "Bookmark your favorite ChatGPT conversations",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "ChatGPT Bookmarks"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*"],
+      "js": ["content/utils.js", "content/bookmark-button.js", "content/bookmarks-sidebar.js", "content/content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
+

@@ -1,66 +1,38 @@
-# ChatGPT Bookmarks Extension
+# ChatGPT Bookmarks
 
-A simple Chrome extension to bookmark your favorite ChatGPT conversations.
+ChatGPT's history sidebar buries a conversation you want to come back to under everything newer. This Chrome extension adds a Bookmark button next to Share in a conversation's top bar. It also adds a Bookmarks section to the sidebar, above Chats.
 
-## Features
+It's plain JavaScript on Manifest V3, with no build step and no dependencies. It runs on `chatgpt.com` and `chat.openai.com`.
 
-- **Bookmark Button**: Adds a bookmark button next to the Share button in ChatGPT conversations
-- **Sidebar Integration**: Bookmarks appear in a dedicated section in ChatGPT's sidebar (above "Chats")
-- **Save Conversations**: Click the bookmark button to save the chat title and URL
-- **Toggle Bookmarks**: Click the bookmark button again to remove the bookmark
-- **Quick Access**: View bookmarks in the sidebar or click the extension icon
-- **Easy Management**: Delete bookmarks with a single click from either the sidebar or popup
-- **Export/Import**: Backup your bookmarks to a JSON file and restore them later
+## Install
 
-## Installation
+1. Clone this repo.
+2. Open `chrome://extensions` and turn on Developer mode.
+3. Click "Load unpacked" and pick the repo folder.
 
-1. Open Chrome and navigate to `chrome://extensions/`
-2. Enable "Developer mode" in the top right corner
-3. Click "Load unpacked"
-4. Select the folder containing this extension
+The extension ships without icons, so Chrome shows its default one. [ICONS.md](ICONS.md) covers adding your own.
 
-## Usage
+## Use
 
-1. **Bookmark a Chat**: 
-   - Open any ChatGPT conversation
-   - Click the "Bookmark" button next to the "Share" button in the top bar
-   - You'll see a confirmation notification
-   - The bookmark will appear in the sidebar under "Bookmarks"
+- **Bookmark a chat.** Click Bookmark in the top bar. It saves the chat's title and URL. Click it again to remove the bookmark.
+- **Open one.** Click it in the sidebar's Bookmarks section or in the toolbar popup.
+- **Delete one.** Click the trash icon next to it, in either place.
+- **Back up.** Export in the popup downloads every bookmark as a JSON file. Import reads one back and skips any URL you already have.
 
-2. **View Bookmarks**:
-   - In the sidebar: Look for the "Bookmarks" section above "Chats"
-   - Via extension popup: Click the extension icon in your Chrome toolbar
+Bookmarks live in `chrome.storage.local` on your machine. Removing the extension deletes them, so export first.
 
-3. **Open a Bookmarked Chat**:
-   - Click on any bookmark in the sidebar or popup to navigate to it
+## How it works
 
-4. **Remove a Bookmark**:
-   - Method 1: Click the bookmark button again when viewing that chat
-   - Method 2: Click the trash icon next to the bookmark in the sidebar or popup
+The content scripts find ChatGPT's Share button by its `aria-label` and the sidebar's Chats section by its heading. Then they insert the button and the section beside them. `MutationObserver`s put them back when the Share button reappears or you move to another chat. When ChatGPT changes its markup, those lookups are what break.
 
-5. **Export Bookmarks**:
-   - Click the extension icon to open the popup
-   - Click the "Export" button at the bottom
-   - A JSON file will be downloaded with all your bookmarks
+| File | Does |
+|---|---|
+| `content/bookmark-button.js` | the Bookmark button and saving or removing a bookmark |
+| `content/bookmarks-sidebar.js` | the sidebar section |
+| `content/utils.js` | reading the chat title and the confirmation toast |
+| `content/content.js` | starts the rest, re-runs on navigation and refreshes when bookmarks change |
+| `popup/` | the toolbar popup, with export and import |
 
-6. **Import Bookmarks**:
-   - Click the extension icon to open the popup
-   - Click the "Import" button at the bottom
-   - Select a previously exported JSON file
-   - Duplicate bookmarks (same URL) will be automatically skipped
+## License
 
-## Technical Details
-
-- Built with vanilla JavaScript (no frameworks)
-- Uses Chrome Extension Manifest V3
-- Uses `chrome.storage.local` for bookmark persistence
-- Works on both `chatgpt.com` and `chat.openai.com`
-
-## Development Notes
-
-When developing the extension, your bookmarks will be cleared every time you reload the extension in Chrome's developer mode. To preserve your bookmarks during development:
-
-1. **Export before reloading**: Click the Export button to save your bookmarks
-2. **Import after reloading**: Click the Import button to restore them
-3. **Alternative**: Instead of reloading the extension, just refresh the ChatGPT page
-
+MIT. See [LICENSE](LICENSE).
